@@ -1,30 +1,37 @@
+#!/usr/bin/env python3
 """Left on Read, One Sentence: Your Funniest Excuse.
 
-Writes one sentence to entry.txt in $MAKEFUN_OUTPUT_DIR (default /output),
-then reads it back and checks the gate: a single line of 1 to 240 characters.
+Writes the entry sentence to /output/entry.txt (or
+$MAKEFUN_OUTPUT_DIR/entry.txt when that is set). The brief: one
+sentence, a funny excuse for leaving a message on read, judged
+head-to-head on funny excuse, sharp turn, believable reason,
+originality, and clean shareable wording. Eight candidates were
+drafted in CANDIDATES.md; the answered-in-my-head line won for its
+believable core, the 2,847 unread messages, and the brain stamping
+it DONE before the thumbs got the memo.
 """
 
 import os
+from pathlib import Path
 
-LINE = (
-    "Sorry — I answered yours perfectly in my head while panic-clearing 2,847 "
-    "unread messages, and my brain stamped it DONE and clocked out before my "
-    "thumbs got the memo."
+ENTRY = (
+    "Sorry — I answered yours perfectly in my head while "
+    "panic-clearing 2,847 unread messages, and my brain stamped "
+    "it DONE and clocked out before my thumbs got the memo."
 )
 
 
 def main() -> None:
-    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(output_dir, exist_ok=True)
-    path = os.path.join(output_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as handle:
-        handle.write(LINE + "\n")
+    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    target = out_dir / "entry.txt"
+    target.write_text(ENTRY + "\n", encoding="utf-8")
 
-    with open(path, encoding="utf-8") as handle:
-        text = handle.read().strip()
-    assert "\n" not in text, "entry must be a single line"
-    assert 1 <= len(text) <= 240, f"entry must be 1-240 characters, got {len(text)}"
-    print(f"{len(text)} characters: {text}")
+    written = target.read_text(encoding="utf-8").strip()
+    assert written == ENTRY
+    assert "\n" not in written
+    assert 1 <= len(written) <= 240, len(written)
+    print(f"{len(written)} characters: {written}")
 
 
 if __name__ == "__main__":
